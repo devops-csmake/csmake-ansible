@@ -16,8 +16,96 @@
 # </copyright>
 
 [~~phases~~]
+clean=Remove all csmake generated files
+package=Create the csmake-ansible package
 test=Run integration tests
-clean=Clean build artifacts
+**sequences=
+   clean -> package: build the csmake-ansible install package
+**default=clean -> package
+
+# -----------------------------------------------------------------------
+# Package metadata
+# -----------------------------------------------------------------------
+[metadata@csmake-ansible]
+name=csmake-ansible
+version=1.0.0
+description=Ansible playbook and module execution for csmake
+about=Provides the Ansible csmake module for running Ansible tasks,
+ playbooks, and roles as steps in a csmake build.
+ .
+ Requires ansible-core to be installed and on PATH.
+packager=Autumn Patterson <autumn@devops-csmake.com>
+manufacturer=devops-csmake
+depends=python3, csmake, ansible-core
+keywords=make build development ansible automation
+url=https://github.com/devops-csmake/csmake-ansible
+copyrights=ansible-copyright
+classifiers=
+    Development Status :: 4 - Beta
+    Intended Audience :: Developers
+    Topic :: Software Development :: Build Tools
+    Programming Language :: Python :: 3
+    License :: OSI Approved :: GNU General Public License v3 (GPLv3)
+**files=
+    <CsmakeModules (python:csmake-modules)> CsmakeModules/*.py
+
+# -----------------------------------------------------------------------
+# Copyright
+# -----------------------------------------------------------------------
+[copyright@ansible-copyright]
+disclaimer=
+ This program is free software: you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the
+ Free Software Foundation, either version 3 of the License, or (at your
+ option) any later version.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General
+ Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+license=GPLv3
+holder=Autumn Patterson
+years=2025
+
+# -----------------------------------------------------------------------
+# Versioning
+# -----------------------------------------------------------------------
+[versioning@snapshot-version]
+designation=snapshot
+format={datetime}.{gitSHA}
+shell_datetime=date --utc +%%Y%%m%%d%%H%%M%%S
+shell_gitSHA=git rev-parse HEAD
+
+[versioning@rc-version]
+designation=rc
+format=rc{rc}
+value_rc=1
+
+# -----------------------------------------------------------------------
+# Package targets
+# -----------------------------------------------------------------------
+[CsmakeModulePackager@csm-ansible]
+result=%(RESULTS)s/csm
+include=
+    CsmakeModules/*.py
+
+# -----------------------------------------------------------------------
+# Build commands
+# -----------------------------------------------------------------------
+[command@default]
+description=Create and package a csmake-ansible release
+00=csmake-ansible, csm-ansible
+
+[command@snapshot]
+description=Build a snapshot package
+00=csmake-ansible, snapshot-version, default
+
+[command@rc]
+description=Build a release candidate package
+00=csmake-ansible, rc-version, default
 
 # -----------------------------------------------------------------------
 # Integration test: ping localhost
